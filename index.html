@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>아빠의 6세 놀이터 · AI 오피스 연재관</title>
+  <style>
+    :root {
+      --bg: #fdf8f0;
+      --card: #ffffff;
+      --ink: #2c1e14;
+      --muted: #7c6654;
+      --accent: #f59e0b;
+      --accent2: #ea580c;
+      --border: rgba(180, 145, 108, 0.28);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Pretendard", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+      background: linear-gradient(180deg, #fffaf0 0%, #f5ebdc 100%);
+      color: var(--ink);
+      min-height: 100vh;
+    }
+    .hero {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 44px 20px 24px;
+      text-align: center;
+    }
+    .badge {
+      display: inline-block;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: #fef3c7;
+      border: 1px solid #fcd34d;
+      color: #b45309;
+      font-size: 13px;
+      font-weight: 800;
+      margin-bottom: 12px;
+    }
+    h1 {
+      margin: 0 0 10px;
+      font-size: clamp(26px, 5vw, 38px);
+      font-weight: 900;
+      letter-spacing: -0.02em;
+    }
+    .subtitle {
+      margin: 0 auto;
+      max-width: 580px;
+      font-size: 15px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+    .grid {
+      max-width: 960px;
+      margin: 20px auto 60px;
+      padding: 0 20px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 20px;
+    }
+    .ep-card {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+      text-decoration: none;
+      color: inherit;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 8px 24px rgba(120, 85, 50, 0.08);
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+    .ep-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--accent);
+      box-shadow: 0 14px 30px rgba(245, 158, 11, 0.18);
+    }
+    .ep-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .ep-num {
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: #fff;
+      font-size: 12px;
+      font-weight: 900;
+    }
+    .ep-date {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .ep-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+      line-height: 1.35;
+    }
+    .ep-desc {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--muted);
+      line-height: 1.5;
+      flex: 1;
+    }
+    .ep-cta {
+      margin-top: 6px;
+      font-size: 13px;
+      font-weight: 800;
+      color: #d97706;
+    }
+    .empty {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--muted);
+    }
+    footer {
+      text-align: center;
+      padding: 24px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <span class="badge">📚 AI 모델 오피스 실시간 연재관</span>
+    <h1>아빠의 6세 놀이터 &amp; 창작 연재</h1>
+    <p class="subtitle">
+      AI 모델 오피스 3인 팀이 함께 기획하고 제작한 인터랙티브 웹툰·콘텐츠를 회차별로 감상해 보세요.
+    </p>
+  </header>
+
+  <main id="episodeGrid" class="grid">
+    <div class="empty">회차 목록을 불러오는 중입니다...</div>
+  </main>
+
+  <footer>Powered by AI Model Office · GitHub Pages 자동 연재</footer>
+
+  <script>
+    async function loadEpisodes() {
+      const grid = document.getElementById("episodeGrid");
+      try {
+        const res = await fetch("./episodes.json?t=" + Date.now());
+        if (!res.ok) throw new Error("목록 로드 실패");
+        const list = await res.json();
+        if (!Array.isArray(list) || list.length === 0) {
+          grid.innerHTML = '<div class="empty">아직 등록된 회차가 없습니다.</div>';
+          return;
+        }
+        grid.innerHTML = "";
+        // 최신 화가 맨 위에 오도록 역순 표시
+        [...list].reverse().forEach((ep) => {
+          const a = document.createElement("a");
+          a.className = "ep-card";
+          a.href = ep.path;
+
+          const top = document.createElement("div");
+          top.className = "ep-top";
+          const num = document.createElement("span");
+          num.className = "ep-num";
+          num.textContent = "제 " + ep.ep_no + "화";
+          const dt = document.createElement("span");
+          dt.className = "ep-date";
+          dt.textContent = ep.date || "";
+          top.append(num, dt);
+
+          const h2 = document.createElement("h2");
+          h2.className = "ep-title";
+          h2.textContent = ep.title || ("제 " + ep.ep_no + "화");
+
+          const p = document.createElement("p");
+          p.className = "ep-desc";
+          p.textContent = ep.summary || "인터랙티브 웹툰을 클릭해서 감상해 보세요!";
+
+          const cta = document.createElement("div");
+          cta.className = "ep-cta";
+          cta.textContent = "👉 지금 감상하기";
+
+          a.append(top, h2, p, cta);
+          grid.appendChild(a);
+        });
+      } catch (err) {
+        grid.innerHTML = '<div class="empty">회차 목록을 불러오지 못했습니다.</div>';
+      }
+    }
+    loadEpisodes();
+  </script>
+</body>
+</html>

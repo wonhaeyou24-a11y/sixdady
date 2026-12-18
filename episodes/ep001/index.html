@@ -1,0 +1,1197 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>아빠의 6세 놀이터 - 코믹 육아 인터랙티브 웹툰</title>
+  <style>
+    /* =========================================
+       전역 스타일 및 테마 변수 설정
+       ========================================= */
+    :root {
+      --bg-color: #fff9f0;
+      --surface-color: #ffffff;
+      --text-primary: #2d2a26;
+      --text-secondary: #6e655c;
+      --accent-primary: #ff6b4a;
+      --accent-secondary: #ffb830;
+      --accent-blue: #4a90e2;
+      --border-color: #2d2a26;
+      --panel-shadow: 6px 6px 0px #2d2a26;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --font-main: "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-main);
+      background-color: var(--bg-color);
+      background-image: radial-gradient(#f0e2cf 1.5px, transparent 1.5px);
+      background-size: 24px 24px;
+      color: var(--text-primary);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* =========================================
+       상단 고정 내비게이션 바
+       ========================================= */
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(8px);
+      border-bottom: 3px solid var(--border-color);
+      padding: 12px 20px;
+    }
+
+    .top-bar-inner {
+      max-width: 760px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-badge {
+      background: var(--accent-primary);
+      color: #fff;
+      font-weight: 900;
+      font-size: 0.78rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 2px solid var(--border-color);
+      letter-spacing: 0.5px;
+    }
+
+    .brand-title {
+      font-size: 1.25rem;
+      font-weight: 900;
+      letter-spacing: -0.5px;
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn {
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 0.85rem;
+      padding: 7px 13px;
+      border-radius: 10px;
+      border: 2.5px solid var(--border-color);
+      background: var(--surface-color);
+      color: var(--text-primary);
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.15s ease;
+      box-shadow: 3px 3px 0px var(--border-color);
+    }
+
+    .btn:hover {
+      transform: translate(-1px, -1px);
+      box-shadow: 4px 4px 0px var(--border-color);
+    }
+
+    .btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0px var(--border-color);
+    }
+
+    .btn.active {
+      background: var(--accent-secondary);
+    }
+
+    /* 스크롤 진행도 바 */
+    .progress-track {
+      position: absolute;
+      bottom: -3px;
+      left: 0;
+      width: 100%;
+      height: 4px;
+      background: transparent;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent-primary);
+      transition: width 0.1s linear;
+    }
+
+    /* =========================================
+       메인 컨테이너 & 에피소드 선택 탭
+       ========================================= */
+    .container {
+      max-width: 720px;
+      margin: 28px auto 80px;
+      padding: 0 16px;
+    }
+
+    .hero-card {
+      background: var(--surface-color);
+      border: 3px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--panel-shadow);
+      padding: 24px;
+      margin-bottom: 24px;
+      text-align: center;
+    }
+
+    .hero-card h1 {
+      font-size: 1.9rem;
+      font-weight: 900;
+      margin-bottom: 6px;
+    }
+
+    .hero-card p {
+      color: var(--text-secondary);
+      font-size: 0.96rem;
+      margin-bottom: 16px;
+    }
+
+    .tip-pill {
+      display: inline-block;
+      background: #fff3cd;
+      border: 2px dashed #d99b00;
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #7a5200;
+    }
+
+    .episode-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 26px;
+    }
+
+    .ep-tab {
+      font-family: inherit;
+      padding: 12px 10px;
+      border-radius: var(--radius-md);
+      border: 3px solid var(--border-color);
+      background: var(--surface-color);
+      cursor: pointer;
+      text-align: left;
+      box-shadow: 4px 4px 0px var(--border-color);
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    .ep-tab:hover {
+      transform: translateY(-2px);
+    }
+
+    .ep-tab.active {
+      background: var(--accent-secondary);
+    }
+
+    .ep-num {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 900;
+      color: var(--accent-primary);
+      margin-bottom: 2px;
+    }
+
+    .ep-tab.active .ep-num {
+      color: var(--border-color);
+    }
+
+    .ep-name {
+      display: block;
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    /* =========================================
+       웹툰 컷(패널) 영역
+       ========================================= */
+    .webtoon-stage {
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+
+    .comic-panel {
+      position: relative;
+      background: var(--surface-color);
+      border: 3.5px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--panel-shadow);
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.2s ease;
+      opacity: 0;
+      transform: translateY(20px);
+      animation: panelFadeIn 0.45s ease forwards;
+    }
+
+    .comic-panel:hover {
+      transform: translateY(-3px);
+    }
+
+    @keyframes panelFadeIn {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 16px;
+      background: #f8f3eb;
+      border-bottom: 2.5px solid var(--border-color);
+      font-size: 0.82rem;
+      font-weight: 800;
+    }
+
+    .cut-badge {
+      background: var(--border-color);
+      color: #fff;
+      padding: 2px 9px;
+      border-radius: 6px;
+    }
+
+    .click-hint {
+      color: var(--accent-primary);
+      font-size: 0.78rem;
+    }
+
+    .panel-art {
+      width: 100%;
+      display: block;
+      background: #ffffff;
+    }
+
+    .panel-art svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .panel-caption {
+      padding: 16px 18px;
+      background: #fffdf9;
+      border-top: 2.5px solid var(--border-color);
+    }
+
+    .dialogue-box {
+      margin-bottom: 8px;
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .speaker {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 900;
+      margin-right: 6px;
+      border: 2px solid var(--border-color);
+    }
+
+    .speaker.kid {
+      background: #ffe066;
+    }
+
+    .speaker.dad {
+      background: #a5d8ff;
+    }
+
+    .speaker.narrator {
+      background: #e9ecef;
+    }
+
+    /* 클릭 시 나타나는 아빠의 숨겨진 속마음 */
+    .secret-thought {
+      display: none;
+      margin-top: 12px;
+      padding: 12px 14px;
+      background: #fff0f0;
+      border: 2px dashed var(--accent-primary);
+      border-radius: 12px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #b02a1a;
+      animation: popIn 0.25s ease;
+    }
+
+    .comic-panel.revealed .secret-thought {
+      display: block;
+    }
+
+    @keyframes popIn {
+      from {
+        opacity: 0;
+        transform: scale(0.96);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    /* =========================================
+       인터랙티브 선택지 (아빠의 대처)
+       ========================================= */
+    .choice-card {
+      margin-top: 30px;
+      background: #fff7e6;
+      border: 3.5px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--panel-shadow);
+      padding: 22px;
+    }
+
+    .choice-title {
+      font-size: 1.15rem;
+      font-weight: 900;
+      margin-bottom: 6px;
+    }
+
+    .choice-desc {
+      font-size: 0.92rem;
+      color: var(--text-secondary);
+      margin-bottom: 16px;
+    }
+
+    .choice-buttons {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .choice-btn {
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 0.92rem;
+      padding: 14px;
+      border-radius: 12px;
+      border: 2.5px solid var(--border-color);
+      background: #ffffff;
+      cursor: pointer;
+      text-align: left;
+      box-shadow: 4px 4px 0px var(--border-color);
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+
+    .choice-btn:hover {
+      background: #ffe8cc;
+      transform: translateY(-2px);
+    }
+
+    .choice-result {
+      display: none;
+      margin-top: 16px;
+      padding: 16px;
+      background: #ffffff;
+      border: 2.5px solid var(--border-color);
+      border-radius: 12px;
+      font-weight: 700;
+    }
+
+    .choice-result.show {
+      display: block;
+      animation: popIn 0.3s ease;
+    }
+
+    /* =========================================
+       좋아요 & 응원 댓글 영역
+       ========================================= */
+    .community-card {
+      margin-top: 30px;
+      background: var(--surface-color);
+      border: 3px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--panel-shadow);
+      padding: 22px;
+    }
+
+    .like-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 16px;
+      border-bottom: 2px dashed #ddd;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .like-btn {
+      background: #fff0f3;
+      color: #d6336c;
+      font-size: 0.95rem;
+    }
+
+    .like-btn.liked {
+      background: #ff4d6d;
+      color: #ffffff;
+    }
+
+    .comment-form {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .comment-input {
+      flex: 1;
+      font-family: inherit;
+      padding: 10px 14px;
+      border: 2.5px solid var(--border-color);
+      border-radius: 10px;
+      font-size: 0.92rem;
+      outline: none;
+    }
+
+    .comment-input:focus {
+      background: #fffdf5;
+    }
+
+    .comment-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .comment-item {
+      background: #f8f5f0;
+      border: 2px solid #e0d8cc;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 0.9rem;
+    }
+
+    .comment-meta {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--text-secondary);
+      margin-bottom: 4px;
+    }
+
+    /* 반응형 대응 */
+    @media (max-width: 600px) {
+      .episode-tabs {
+        grid-template-columns: 1fr;
+      }
+      .choice-buttons {
+        grid-template-columns: 1fr;
+      }
+      .hero-card h1 {
+        font-size: 1.5rem;
+      }
+    }
+  </style>
+</head>
+<body>
+<!-- AI Model Office 연재 목록 복귀 플로팅 버튼 -->
+<a href="../../index.html" style="position:fixed;top:14px;left:14px;z-index:99999;padding:8px 14px;border-radius:999px;background:rgba(255,252,247,0.95);border:1.5px solid #f59e0b;color:#78350f;font-weight:800;font-size:13px;text-decoration:none;box-shadow:0 4px 12px rgba(0,0,0,0.15);font-family:sans-serif;">← 전체 회차 목록</a>
+
+  <!-- 상단 고정 바 -->
+  <header class="top-bar">
+    <div class="top-bar-inner">
+      <div class="brand">
+        <span class="brand-badge">코믹 육아툰</span>
+        <span class="brand-title">아빠의 6세 놀이터</span>
+      </div>
+      <div class="controls">
+        <button id="soundToggle" class="btn active" type="button" aria-pressed="true">🔊 효과음 ON</button>
+        <button id="autoScrollBtn" class="btn" type="button">⏬ 자동 스크롤</button>
+      </div>
+    </div>
+    <div class="progress-track">
+      <div id="progressFill" class="progress-fill"></div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- 소개 카드 -->
+    <section class="hero-card">
+      <h1>🦖 아빠의 6세 놀이터</h1>
+      <p>6세 아들의 기상천외한 규칙과 재택근무 사이에서 살아남기 위한 아빠의 눈물겨운 코믹 생존기!</p>
+      <span class="tip-pill">💡 꿀팁: 각 웹툰 컷을 클릭하면 아빠의 숨겨진 속마음이 튀어나와요!</span>
+    </section>
+
+    <!-- 에피소드 선택 탭 -->
+    <nav class="episode-tabs" aria-label="에피소드 선택">
+      <button class="ep-tab active" data-ep="0" type="button">
+        <span class="ep-num">1화</span>
+        <span class="ep-name">수상한 아침 규칙</span>
+      </button>
+      <button class="ep-tab" data-ep="1" type="button">
+        <span class="ep-num">2화</span>
+        <span class="ep-name">화상회의 침입자</span>
+      </button>
+      <button class="ep-tab" data-ep="2" type="button">
+        <span class="ep-num">3화</span>
+        <span class="ep-name">장난감 공룡의 역습</span>
+      </button>
+    </nav>
+
+    <!-- 웹툰 컷 렌더링 영역 -->
+    <section id="webtoonStage" class="webtoon-stage" aria-live="polite"></section>
+
+    <!-- 에피소드 엔딩 인터랙티브 선택지 -->
+    <section id="choiceSection" class="choice-card"></section>
+
+    <!-- 좋아요 및 응원 댓글 영역 -->
+    <section class="community-card">
+      <div class="like-row">
+        <div>
+          <strong>이 화가 공감되셨나요?</strong>
+          <div style="font-size: 0.82rem; color: var(--text-secondary);">전국 6세 아빠들에게 힘을 주세요!</div>
+        </div>
+        <button id="likeBtn" class="btn like-btn" type="button">❤️ 좋아요 <span id="likeCount">128</span></button>
+      </div>
+
+      <form id="commentForm" class="comment-form" autocomplete="off">
+        <input
+          id="commentInput"
+          class="comment-input"
+          type="text"
+          maxlength="120"
+          placeholder="아빠에게 응원 한마디 남기기 (최대 120자)"
+          aria-label="응원 댓글 입력"
+        />
+        <button class="btn" type="submit">등록</button>
+      </form>
+
+      <ul id="commentList" class="comment-list"></ul>
+    </section>
+  </main>
+
+  <script>
+    /* ============================================================
+       안전한 Web Audio API 효과음 합성기 (외부 오디오 파일 불필요)
+       ============================================================ */
+    const SoundFX = (() => {
+      let enabled = true;
+      let ctx = null;
+
+      function getContext() {
+        if (!ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) {
+            ctx = new AudioCtx();
+          }
+        }
+        return ctx;
+      }
+
+      function play(type) {
+        if (!enabled) return;
+        try {
+          const audioCtx = getContext();
+          if (!audioCtx) return;
+          if (audioCtx.state === "suspended") {
+            audioCtx.resume();
+          }
+
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+
+          const now = audioCtx.currentTime;
+
+          if (type === "pop") {
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(320, now);
+            osc.frequency.exponentialRampToValueAtTime(680, now + 0.12);
+            gain.gain.setValueAtTime(0.18, now);
+            gain.gain.exponentialRampToValueAtTime(0.01, now + 0.14);
+            osc.start(now);
+            osc.stop(now + 0.15);
+          } else if (type === "boing") {
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(220, now);
+            osc.frequency.exponentialRampToValueAtTime(520, now + 0.1);
+            osc.frequency.exponentialRampToValueAtTime(300, now + 0.22);
+            gain.gain.setValueAtTime(0.2, now);
+            gain.gain.exponentialRampToValueAtTime(0.01, now + 0.25);
+            osc.start(now);
+            osc.stop(now + 0.26);
+          } else if (type === "fanfare") {
+            osc.type = "square";
+            osc.frequency.setValueAtTime(440, now);
+            osc.frequency.setValueAtTime(554, now + 0.08);
+            osc.frequency.setValueAtTime(659, now + 0.16);
+            gain.gain.setValueAtTime(0.08, now);
+            gain.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
+            osc.start(now);
+            osc.stop(now + 0.32);
+          }
+        } catch (err) {
+          // 오디오 재생 실패 시 앱 동작에 영향 없도록 안전하게 무시
+          console.warn("효과음 재생 생략:", err);
+        }
+      }
+
+      return {
+        play,
+        toggle() {
+          enabled = !enabled;
+          return enabled;
+        },
+        isEnabled() {
+          return enabled;
+        }
+      };
+    })();
+
+    /* ============================================================
+       웹툰 SVG 일러스트 생성 헬퍼 (100% 자체 벡터 만화 컷)
+       ============================================================ */
+    function svgScene(bg, elements) {
+      return `
+        <svg viewBox="0 0 680 340" xmlns="http://www.w3.org/2000/svg" role="img">
+          <rect width="680" height="340" fill="${bg}" />
+          ${elements}
+        </svg>
+      `;
+    }
+
+    // 공통 캐릭터 파츠: 아빠 얼굴
+    function drawDad(x, y, mood = "shock") {
+      const mouth =
+        mood === "shock"
+          ? `<ellipse cx="${x}" cy="${y + 26}" rx="12" ry="15" fill="#2d2a26" /><ellipse cx="${x}" cy="${y + 32}" rx="7" ry="5" fill="#ff6b6b" />`
+          : mood === "tired"
+          ? `<path d="M ${x - 14} ${y + 26} Q ${x} ${y + 20} ${x + 14} ${y + 26}" stroke="#2d2a26" stroke-width="4" fill="none" stroke-linecap="round"/>`
+          : `<path d="M ${x - 14} ${y + 22} Q ${x} ${y + 36} ${x + 14} ${y + 22}" stroke="#2d2a26" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+
+      const sweat =
+        mood === "shock" || mood === "tired"
+          ? `<path d="M ${x + 42} ${y - 24} Q ${x + 52} ${y - 8} ${x + 42} ${y} Q ${x + 32} ${y - 8} ${x + 42} ${y - 24} Z" fill="#4dabf7" stroke="#2d2a26" stroke-width="2.5"/>`
+          : "";
+
+      return `
+        <g>
+          <!-- 몸통 -->
+          <rect x="${x - 42}" y="${y + 44}" width="84" height="80" rx="20" fill="#4a90e2" stroke="#2d2a26" stroke-width="4"/>
+          <!-- 머리 -->
+          <circle cx="${x}" cy="${y}" r="46" fill="#ffdfc4" stroke="#2d2a26" stroke-width="4"/>
+          <!-- 머리카락 -->
+          <path d="M ${x - 46} ${y - 10} Q ${x - 40} ${y - 58} ${x} ${y - 52} Q ${x + 42} ${y - 58} ${x + 46} ${y - 10} Q ${x + 20} ${y - 28} ${x} ${y - 24} Q ${x - 24} ${y - 28} ${x - 46} ${y - 10} Z" fill="#2d2a26"/>
+          <!-- 안경 -->
+          <rect x="${x - 32}" y="${y - 10}" width="26" height="18" rx="4" fill="#ffffff" fill-opacity="0.7" stroke="#2d2a26" stroke-width="3.5"/>
+          <rect x="${x + 6}" y="${y - 10}" width="26" height="18" rx="4" fill="#ffffff" fill-opacity="0.7" stroke="#2d2a26" stroke-width="3.5"/>
+          <line x1="${x - 6}" y1="${y - 1}" x2="${x + 6}" y2="${y - 1}" stroke="#2d2a26" stroke-width="3.5"/>
+          <!-- 눈동자 -->
+          <circle cx="${x - 19}" cy="${y - 1}" r="4" fill="#2d2a26"/>
+          <circle cx="${x + 19}" cy="${y - 1}" r="4" fill="#2d2a26"/>
+          <!-- 다크서클 -->
+          <path d="M ${x - 28} ${y + 12} Q ${x - 19} ${y + 16} ${x - 10} ${y + 12}" stroke="#a0887a" stroke-width="2.5" fill="none"/>
+          <path d="M ${x + 10} ${y + 12} Q ${x + 19} ${y + 16} ${x + 28} ${y + 12}" stroke="#a0887a" stroke-width="2.5" fill="none"/>
+          ${mouth}
+          ${sweat}
+        </g>
+      `;
+    }
+
+    // 공통 캐릭터 파츠: 6세 아들(민수)
+    function drawKid(x, y, mood = "happy") {
+      const mouth =
+        mood === "boss"
+          ? `<path d="M ${x - 10} ${y + 18} L ${x + 10} ${y + 14}" stroke="#2d2a26" stroke-width="3.5" stroke-linecap="round"/>`
+          : `<path d="M ${x - 12} ${y + 14} Q ${x} ${y + 28} ${x + 12} ${y + 14} Z" fill="#ff6b6b" stroke="#2d2a26" stroke-width="3"/>`;
+
+      return `
+        <g>
+          <!-- 몸통 -->
+          <rect x="${x - 32}" y="${y + 34}" width="64" height="64" rx="18" fill="#ffb830" stroke="#2d2a26" stroke-width="4"/>
+          <!-- 공룡 티셔츠 무늬 -->
+          <circle cx="${x}" cy="${y + 62}" r="11" fill="#51cf66" stroke="#2d2a26" stroke-width="2.5"/>
+          <!-- 머리 -->
+          <circle cx="${x}" cy="${y}" r="36" fill="#ffe3cc" stroke="#2d2a26" stroke-width="4"/>
+          <!-- 바가지 머리 + 삐죽 머리 -->
+          <path d="M ${x - 36} ${y - 6} Q ${x - 32} ${y - 44} ${x} ${y - 40} Q ${x + 32} ${y - 44} ${x + 36} ${y - 6} Z" fill="#3b2f2f"/>
+          <path d="M ${x} ${y - 40} Q ${x + 8} ${y - 56} ${x + 16} ${y - 44}" stroke="#3b2f2f" stroke-width="5" fill="none" stroke-linecap="round"/>
+          <!-- 눈 -->
+          <circle cx="${x - 13}" cy="${y - 2}" r="4.5" fill="#2d2a26"/>
+          <circle cx="${x + 13}" cy="${y - 2}" r="4.5" fill="#2d2a26"/>
+          <!-- 볼터치 -->
+          <circle cx="${x - 22}" cy="${y + 8}" r="5" fill="#ff8787" fill-opacity="0.6"/>
+          <circle cx="${x + 22}" cy="${y + 8}" r="5" fill="#ff8787" fill-opacity="0.6"/>
+          ${mouth}
+        </g>
+      `;
+    }
+
+    // 말풍선 헬퍼
+    function speechBubble(x, y, w, h, text, tailX, tailY) {
+      return `
+        <g>
+          <path d="M ${x + 16} ${y} H ${x + w - 16} Q ${x + w} ${y} ${x + w} ${y + 16} V ${y + h - 16} Q ${x + w} ${y + h} ${x + w - 16} ${y + h} H ${x + 16} Q ${x} ${y + h} ${x} ${y + h - 16} V ${y + 16} Q ${x} ${y} ${x + 16} ${y} Z" fill="#ffffff" stroke="#2d2a26" stroke-width="3.5"/>
+          <polygon points="${tailX - 10},${y + h - 2} ${tailX + 10},${y + h - 2} ${tailY ? tailX : tailX},${tailY || y + h + 20}" fill="#ffffff" stroke="#2d2a26" stroke-width="3"/>
+          <rect x="${tailX - 11}" y="${y + h - 6}" width="22" height="6" fill="#ffffff"/>
+          <text x="${x + w / 2}" y="${y + h / 2 + 6}" text-anchor="middle" font-size="16" font-weight="900" fill="#2d2a26">${text}</text>
+        </g>
+      `;
+    }
+
+    /* ============================================================
+       웹툰 3개 에피소드 데이터
+       ============================================================ */
+    const EPISODES = [
+      {
+        title: "1화. 수상한 아침 규칙",
+        panels: [
+          {
+            cut: "1컷",
+            speaker: "narrator",
+            speakerName: "내레이션",
+            dialogue: "평화로운 토요일 아침 7시... 인 줄 알았으나 6세 집주인의 새로운 법령이 선포되었다.",
+            thought: "💭 아빠 속마음: 제발 10분만 더 자면 안 될까... 어제 야근했단 말이야...",
+            svg: svgScene("#fff3bf", `
+              <rect x="0" y="250" width="680" height="90" fill="#e9d8a6"/>
+              ${drawKid(210, 175, "boss")}
+              ${drawDad(480, 165, "tired")}
+              ${speechBubble(60, 40, 310, 62, "아빠! 오늘부터 거실 바닥은 용암이야!", 210, 125)}
+              <text x="530" y="75" font-size="22" font-weight="900" fill="#ff6b4a">띠용?!</text>
+            `)
+          },
+          {
+            cut: "2컷",
+            speaker: "kid",
+            speakerName: "6세 민수",
+            dialogue: "바닥 밟으면 공룡한테 잡아먹혀! 오직 쿠션 징검다리만 밟고 화장실 가야 해!",
+            thought: "💭 아빠 속마음: 지금 화장실이 급한데... 저 10cm짜리 쿠션을 외발로 건너라고?!",
+            svg: svgScene("#ffe8cc", `
+              <!-- 용암 바닥 -->
+              <rect x="0" y="245" width="680" height="95" fill="#ff6b4a"/>
+              <path d="M 0 265 Q 80 245 160 265 T 320 265 T 480 265 T 680 265" stroke="#ffd43b" stroke-width="6" fill="none"/>
+              <!-- 쿠션 징검다리 -->
+              <ellipse cx="220" cy="275" rx="52" ry="18" fill="#74c0fc" stroke="#2d2a26" stroke-width="3.5"/>
+              <ellipse cx="430" cy="285" rx="46" ry="16" fill="#b197fc" stroke="#2d2a26" stroke-width="3.5"/>
+              ${drawDad(220, 155, "shock")}
+              ${speechBubble(340, 45, 290, 58, "으악! 아빠 발가락 닿는다!!", 430, 125)}
+            `)
+          },
+          {
+            cut: "3컷",
+            speaker: "dad",
+            speakerName: "아빠",
+            dialogue: "휴... 겨우 성공했다! 이제 모닝커피 한 잔만 마시면...",
+            thought: "💭 아빠 속마음: 이 정도 균형 감각이면 국가대표 체조 선수도 가능할 듯.",
+            svg: svgScene("#e7f5ff", `
+              <rect x="0" y="250" width="680" height="90" fill="#dee2e6"/>
+              ${drawDad(250, 165, "happy")}
+              <!-- 커피잔 -->
+              <rect x="330" y="190" width="38" height="44" rx="6" fill="#ffffff" stroke="#2d2a26" stroke-width="3.5"/>
+              <path d="M 368 200 Q 385 200 385 214 Q 385 228 368 228" stroke="#2d2a26" stroke-width="3.5" fill="none"/>
+              <path d="M 342 180 Q 346 165 340 155" stroke="#adb5bd" stroke-width="3" fill="none"/>
+              <path d="M 356 180 Q 360 165 354 155" stroke="#adb5bd" stroke-width="3" fill="none"/>
+              ${drawKid(510, 185, "happy")}
+              ${speechBubble(390, 45, 250, 58, "잠깐! 커피는 마법 물약이야!", 510, 125)}
+            `)
+          },
+          {
+            cut: "4컷",
+            speaker: "kid",
+            speakerName: "6세 민수",
+            dialogue: "마법 물약을 마시려면 공룡 춤을 3번 춰야 잠금이 풀려! 빨리 춰, 아빠!",
+            thought: "💭 아빠 속마음: 내 커피 식는다... 결국 오늘도 아침 7시 15분에 공룡 춤을 춘다...",
+            svg: svgScene("#fff0f6", `
+              <rect x="0" y="250" width="680" height="90" fill="#fcc2d7"/>
+              ${drawDad(340, 165, "shock")}
+              <!-- 공룡 춤 효과선 -->
+              <text x="110" y="130" font-size="26" font-weight="900" fill="#ff6b4a">크앙~!</text>
+              <text x="480" y="130" font-size="26" font-weight="900" fill="#4a90e2">둠칫둠칫!</text>
+              ${speechBubble(170, 32, 340, 56, "아빠 36년 인생, 커피 마시기 참 힘들다...", 340, 108)}
+            `)
+          }
+        ],
+        choice: {
+          question: "🚨 아빠의 선택! 6세 민수가 '공룡 춤 3번'을 요구할 때 당신의 대처는?",
+          desc: "선택에 따라 토요일 아침의 운명이 결정됩니다!",
+          options: [
+            {
+              label: "🦖 열정적으로 티라노 춤을 춘다",
+              result: "🎉 결과: 민수가 배꼽을 잡으며 '아빠 최고!'를 외쳤다! 보너스로 커피 마실 시간 5분 획득! (대신 무릎이 조금 시큰하다)"
+            },
+            {
+              label: "🧙‍♂️ '아빠는 이미 투명 마법을 썼지롱!' 역공한다",
+              result: "😂 결과: 민수가 잠시 고민하더니 '그럼 난 방어막이야!'라며 2차 상황극이 시작되었다... (커피는 결국 아이스 아메리카노가 되었다)"
+            }
+          ]
+        }
+      },
+      {
+        title: "2화. 화상회의 침입자",
+        panels: [
+          {
+            cut: "1컷",
+            speaker: "dad",
+            speakerName: "아빠",
+            dialogue: "팀장님, 이번 분기 실적 보고드리겠습니다. (속으로: 제발 민수야 들어오지 마라...)",
+            thought: "💭 아빠 속마음: 방문 잠글 걸 깜빡했다! 제발 만화영화 10분만 더 집중해 줘!",
+            svg: svgScene("#e3fafc", `
+              <rect x="0" y="240" width="680" height="100" fill="#ced4da"/>
+              <!-- 노트북 -->
+              <rect x="110" y="140" width="170" height="110" rx="10" fill="#343a40" stroke="#2d2a26" stroke-width="4"/>
+              <rect x="122" y="152" width="146" height="86" rx="4" fill="#74c0fc"/>
+              <text x="195" y="200" text-anchor="middle" font-size="16" font-weight="900" fill="#ffffff">ZOOM 회의중</text>
+              ${drawDad(450, 165, "tired")}
+              ${speechBubble(300, 35, 310, 56, "네, 팀장님! 핵심 지표는 아주 안정적...", 450, 112)}
+            `)
+          },
+          {
+            cut: "2컷",
+            speaker: "kid",
+            speakerName: "6세 민수",
+            dialogue: "끼이익—! 아빠!! 나 방금 똥 쌌어!! 닦아줘!! (전 세계로 생중계)",
+            thought: "💭 아빠 속마음: 음소거 버튼 어디 갔어!! 마우스 커서가 왜 이럴 때 안 보이냐고!!",
+            svg: svgScene("#fff5f5", `
+              <rect x="0" y="240" width="680" height="100" fill="#ffc9c9"/>
+              ${drawKid(190, 180, "happy")}
+              ${drawDad(460, 165, "shock")}
+              ${speechBubble(50, 35, 330, 60, "아빠!! 나 응가 다 했어!! 닦아줘!!", 190, 118)}
+              <text x="530" y="95" font-size="28" font-weight="900" fill="#e03131">정적...</text>
+            `)
+          },
+          {
+            cut: "3컷",
+            speaker: "narrator",
+            speakerName: "내레이션",
+            dialogue: "화면 속 무뚝뚝하던 팀장님의 얼굴에 뜻밖의 미소가 번졌다.",
+            thought: "💭 아빠 속마음: 어...? 팀장님도 6세 애 아빠셨던가?!",
+            svg: svgScene("#ebfbee", `
+              <rect x="160" y="70" width="360" height="200" rx="16" fill="#2d2a26"/>
+              <rect x="174" y="84" width="332" height="172" rx="10" fill="#d3f9d8"/>
+              <circle cx="340" cy="155" r="40" fill="#ffdfc4" stroke="#2d2a26" stroke-width="3.5"/>
+              <path d="M 324 166 Q 340 182 356 166" stroke="#2d2a26" stroke-width="4" fill="none" stroke-linecap="round"/>
+              <circle cx="326" cy="148" r="4" fill="#2d2a26"/>
+              <circle cx="354" cy="148" r="4" fill="#2d2a26"/>
+              ${speechBubble(150, 20, 380, 52, "팀장님: '김 대리, 어서 닦아주고 오게! 나도 다 겪었어!'", 340, 88)}
+            `)
+          }
+        ],
+        choice: {
+          question: "🚨 아빠의 선택! 회의 중 아들이 난입했을 때 최고의 대처는?",
+          desc: "프로 직장인이자 프로 아빠의 순발력을 발휘해 보세요!",
+          options: [
+            {
+              label: "🫡 '긴급 육아 이슈로 3분 이석하겠습니다!' 당당 선언",
+              result: "👏 결과: 회의실 전체가 웃음바다가 되며 팀장님께 '최고의 아빠상' 칭찬을 받았다! 실적 보고도 무사 통과!"
+            },
+            {
+              label: "🦖 민수를 카메라 앞에 앉히고 '신입 인턴입니다' 소개",
+              result: "🤣 결과: 민수가 화면에 공룡 인형을 들이밀며 '크앙!'을 시전해 전 직원 심장을 녹여버렸다!"
+            }
+          ]
+        }
+      },
+      {
+        title: "3화. 장난감 공룡의 역습",
+        panels: [
+          {
+            cut: "1컷",
+            speaker: "kid",
+            speakerName: "6세 민수",
+            dialogue: "아빠, 오늘 밤엔 티라노(장난감)가 진짜 살아나서 아빠 침대에서 같이 잘 거래!",
+            thought: "💭 아빠 속마음: 저 뾰족한 플라스틱 등지느러미랑 같이 자라고...? 내 허리...",
+            svg: svgScene("#f3f0ff", `
+              <rect x="0" y="245" width="680" height="95" fill="#d0bfff"/>
+              ${drawKid(210, 178, "happy")}
+              <!-- 장난감 공룡 -->
+              <rect x="310" y="185" width="70" height="55" rx="14" fill="#51cf66" stroke="#2d2a26" stroke-width="3.5"/>
+              <polygon points="325,185 338,162 350,185" fill="#ffd43b" stroke="#2d2a26" stroke-width="2.5"/>
+              <polygon points="350,185 362,162 375,185" fill="#ffd43b" stroke="#2d2a26" stroke-width="2.5"/>
+              ${drawDad(510, 165, "tired")}
+              ${speechBubble(80, 35, 320, 58, "티라노도 무서우니까 아빠 팔베개 해줘!", 210, 118)}
+            `)
+          },
+          {
+            cut: "2컷",
+            speaker: "narrator",
+            speakerName: "내레이션",
+            dialogue: "새벽 2시. 아빠는 결국 10cm 구석으로 밀려나고 침대 정중앙은 공룡 가족이 차지했다.",
+            thought: "💭 아빠 속마음: 내 집인데 내 침대 지분이 5%밖에 안 남았다...",
+            svg: svgScene("#2b2d42", `
+              <!-- 별 -->
+              <circle cx="90" cy="60" r="3" fill="#ffd43b"/>
+              <circle cx="580" cy="50" r="4" fill="#ffd43b"/>
+              <circle cx="510" cy="85" r="2.5" fill="#ffffff"/>
+              <!-- 침대 -->
+              <rect x="60" y="210" width="560" height="90" rx="14" fill="#edf2f4" stroke="#1a1a2e" stroke-width="4"/>
+              <rect x="190" y="195" width="240" height="75" rx="16" fill="#74c0fc" stroke="#1a1a2e" stroke-width="3.5"/>
+              <text x="310" y="240" text-anchor="middle" font-size="18" font-weight="900" fill="#1a1a2e">민수 + 공룡 5마리 (95%)</text>
+              <text x="555" y="255" text-anchor="middle" font-size="14" font-weight="900" fill="#ff6b4a">아빠(5%)</text>
+              ${speechBubble(190, 35, 300, 54, "으으... 등이 뾰족한데... 행복하다...", 540, 190)}
+            `)
+          },
+          {
+            cut: "3컷",
+            speaker: "kid",
+            speakerName: "6세 민수",
+            dialogue: "(잠꼬대) 음냐... 아빠가 세상에서 제일 좋아... 내일도 공룡 놀이 하자...",
+            thought: "💭 아빠 속마음: ...하, 이 맛에 육아한다. 내일도 용암 바닥 건너줄게 아들!",
+            svg: svgScene("#fff4e6", `
+              <rect x="0" y="250" width="680" height="90" fill="#ffe8cc"/>
+              ${drawDad(270, 165, "happy")}
+              ${drawKid(420, 185, "happy")}
+              <text x="345" y="95" text-anchor="middle" font-size="34">❤️❤️❤️</text>
+              ${speechBubble(155, 25, 370, 52, "6세 놀이터의 끝은 언제나 심쿵 엔딩!", 340, 95)}
+            `)
+          }
+        ],
+        choice: {
+          question: "🚨 아빠의 선택! 새벽에 공룡 인형에 밀려 침대 끝에 매달렸을 때?",
+          desc: "아빠의 마지막 자존심을 지킬 것인가, 사랑을 택할 것인가!",
+          options: [
+            {
+              label: "🧸 조용히 거실 소파로 피신해 꿀잠을 잔다",
+              result: "😴 결과: 허리는 지켰으나, 아침에 민수가 '아빠 왜 도망갔어!'라며 삐져서 공룡 춤 5번을 추가로 췄다!"
+            },
+            {
+              label: "❤️ 5% 공간에서 끝까지 버티며 아들을 꼭 안아준다",
+              result: "🥰 결과: 다음 날 어깨는 조금 뻐근하지만, 민수의 모닝 뽀뽀로 피로가 100% 회복되었다!"
+            }
+          ]
+        }
+      }
+    ];
+
+    /* ============================================================
+       상태 관리 및 DOM 요소 참조
+       ============================================================ */
+    let currentEpIndex = 0;
+    let autoScrollTimer = null;
+    let liked = false;
+    let likeCount = 128;
+
+    const webtoonStage = document.getElementById("webtoonStage");
+    const choiceSection = document.getElementById("choiceSection");
+    const epTabs = document.querySelectorAll(".ep-tab");
+    const soundToggle = document.getElementById("soundToggle");
+    const autoScrollBtn = document.getElementById("autoScrollBtn");
+    const progressFill = document.getElementById("progressFill");
+    const likeBtn = document.getElementById("likeBtn");
+    const likeCountEl = document.getElementById("likeCount");
+    const commentForm = document.getElementById("commentForm");
+    const commentInput = document.getElementById("commentInput");
+    const commentList = document.getElementById("commentList");
+
+    // 초기 기본 응원 댓글
+    const defaultComments = [
+      { author: "6세딸아빠", text: "거실 바닥 용암 규칙 진짜 우리 집 얘기인 줄 알았어요 ㅋㅋㅋ" },
+      { author: "재택근무러", text: "화상회의 때 음소거 버튼 안 보이는 공포... 100% 공감합니다!" }
+    ];
+
+    /* ============================================================
+       에피소드 렌더링 함수
+       ============================================================ */
+    function renderEpisode(index) {
+      try {
+        currentEpIndex = index;
+        const ep = EPISODES[index];
+        if (!ep) return;
+
+        // 탭 활성화 상태 업데이트
+        epTabs.forEach((tab, idx) => {
+          tab.classList.toggle("active", idx === index);
+        });
+
+        // 웹툰 컷 렌더링
+        webtoonStage.innerHTML = "";
+        ep.panels.forEach((panel, idx) => {
+          const article = document.createElement("article");
+          article.className = "comic-panel";
+          article.style.animationDelay = `${idx * 0.08}s`;
+          article.setAttribute("tabindex", "0");
+          article.setAttribute("role", "button");
+          article.setAttribute("aria-label", `${panel.cut} 클릭하여 아빠 속마음 보기`);
+
+          article.innerHTML = `
+            <div class="panel-header">
+              <span class="cut-badge">${panel.cut}</span>
+              <span class="click-hint">👆 클릭해서 속마음 보기</span>
+            </div>
+            <div class="panel-art">${panel.svg}</div>
+            <div class="panel-caption">
+              <div class="dialogue-box">
+                <span class="speaker ${panel.speaker}">${panel.speakerName}</span>
+                <span class="dialogue-text"></span>
+              </div>
+              <div class="secret-thought"></div>
+            </div>
+          `;
+
+          // 텍스트는 XSS 방지를 위해 textContent로 안전하게 주입
+          article.querySelector(".dialogue-text").textContent = panel.dialogue;
+          article.querySelector(".secret-thought").textContent = panel.thought;
+
+          const toggleThought = () => {
+            article.classList.toggle("revealed");
+            SoundFX.play("pop");
+          };
+
+          article.addEventListener("click", toggleThought);
+          article.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              toggleThought();
+            }
+          });
+
+          webtoonStage.appendChild(article);
+        });
+
+        // 인터랙티브 선택지 렌더링
+        choiceSection.innerHTML = `
+          <div class="choice-title"></div>
+          <div class="choice-desc"></div>
+          <div class="choice-buttons"></div>
+          <div class="choice-result" id="choiceResult"></div>
+        `;
+        choiceSection.querySelector(".choice-title").textContent = ep.choice.question;
+        choiceSection.querySelector(".choice-desc").textContent = ep.choice.desc;
+
+        const btnWrap = choiceSection.querySelector(".choice-buttons");
+        const resultBox = choiceSection.querySelector("#choiceResult");
+
+        ep.choice.options.forEach((opt) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "choice-btn";
+          btn.textContent = opt.label;
+          btn.addEventListener("click", () => {
+            resultBox.textContent = opt.result;
+            resultBox.classList.add("show");
+            SoundFX.play("fanfare");
+          });
+          btnWrap.appendChild(btn);
+        });
+
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } catch (err) {
+        console.error("에피소드 렌더링 오류:", err);
+      }
+    }
+
+    /* ============================================================
+       댓글 안전 렌더링 (Strict Sanitization: textContent 사용)
+       ============================================================ */
+    function renderComments(items) {
+      commentList.innerHTML = "";
+      items.forEach((item) => {
+        const li = document.createElement("li");
+        li.className = "comment-item";
+
+        const meta = document.createElement("div");
+        meta.className = "comment-meta";
+        meta.textContent = item.author;
+
+        const body = document.createElement("div");
+        body.textContent = item.text;
+
+        li.appendChild(meta);
+        li.appendChild(body);
+        commentList.appendChild(li);
+      });
+    }
+
+    /* ============================================================
+       이벤트 바인딩
+       ============================================================ */
+    epTabs.forEach((tab) => {
+      tab.addEventListener("click", () => {
+        const idx = Number(tab.dataset.ep);
+        SoundFX.play("boing");
+        renderEpisode(idx);
+      });
+    });
+
+    soundToggle.addEventListener("click", () => {
+      const on = SoundFX.toggle();
+      soundToggle.textContent = on ? "🔊 효과음 ON" : "🔇 효과음 OFF";
+      soundToggle.classList.toggle("active", on);
+      soundToggle.setAttribute("aria-pressed", String(on));
+      if (on) SoundFX.play("pop");
+    });
+
+    autoScrollBtn.addEventListener("click", () => {
+      if (autoScrollTimer) {
+        clearInterval(autoScrollTimer);
+        autoScrollTimer = null;
+        autoScrollBtn.textContent = "⏬ 자동 스크롤";
+        autoScrollBtn.classList.remove("active");
+      } else {
+        autoScrollBtn.textContent = "⏸️ 스크롤 중지";
+        autoScrollBtn.classList.add("active");
+        autoScrollTimer = setInterval(() => {
+          window.scrollBy(0, 2);
+          if (window.innerHeight + window.scrollY >= document.body.offsetHeight - 2) {
+            clearInterval(autoScrollTimer);
+            autoScrollTimer = null;
+            autoScrollBtn.textContent = "⏬ 자동 스크롤";
+            autoScrollBtn.classList.remove("active");
+          }
+        }, 25);
+      }
+    });
+
+    window.addEventListener("scroll", () => {
+      const scrollTop = window.scrollY;
+      const docHeight = document.body.scrollHeight - window.innerHeight;
+      const percent = docHeight > 0 ? Math.min(100, (scrollTop / docHeight) * 100) : 0;
+      progressFill.style.width = `${percent}%`;
+    });
+
+    likeBtn.addEventListener("click", () => {
+      liked = !liked;
+      likeCount += liked ? 1 : -1;
+      likeCountEl.textContent = String(likeCount);
+      likeBtn.classList.toggle("liked", liked);
+      SoundFX.play(liked ? "fanfare" : "pop");
+    });
+
+    commentForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      try {
+        const raw = commentInput.value.trim();
+        if (!raw) return;
+        const safeText = raw.slice(0, 120);
+        defaultComments.unshift({ author: "독자님", text: safeText });
+        renderComments(defaultComments);
+        commentInput.value = "";
+        SoundFX.play("pop");
+      } catch (err) {
+        console.error("댓글 등록 오류:", err);
+      }
+    });
+
+    // 초기 실행
+    renderEpisode(0);
+    renderComments(defaultComments);
+  </script>
+</body>
+</html>
