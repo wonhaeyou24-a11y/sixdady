@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI 오피스 2화: 살아 움직이는 아이디어 변환실</title>
+  <style>
+    /* 기본 리셋 및 다크 네온 테마 변수 */
+    :root {
+      --bg-dark: #0b1020;
+      --bg-panel: rgba(18, 25, 48, 0.88);
+      --border-glow: rgba(110, 168, 254, 0.35);
+      --accent-cyan: #38bdf8;
+      --accent-violet: #a78bfa;
+      --accent-pink: #f472b6;
+      --accent-amber: #fbbf24;
+      --text-main: #f1f5f9;
+      --text-sub: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', 'Noto Sans KR', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at 20% 20%, #172554 0%, #0b1020 55%, #050814 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* 상단 헤더 */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 24px;
+      background: rgba(10, 15, 30, 0.85);
+      border-bottom: 1px solid var(--border-glow);
+      backdrop-filter: blur(10px);
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .ep-badge {
+      background: linear-gradient(135deg, var(--accent-cyan), var(--accent-violet));
+      color: #0b1020;
+      font-weight: 800;
+      font-size: 0.78rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      letter-spacing: 0.04em;
+    }
+
+    .brand h1 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .stats-bar {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+      font-size: 0.88rem;
+    }
+
+    .stat-pill {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 6px 12px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .stat-val {
+      color: var(--accent-cyan);
+      font-weight: 700;
+    }
+
+    /* 메인 레이아웃 */
+    main {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 18px;
+      padding: 18px 24px 24px;
+      max-width: 1440px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    @media (max-width: 960px) {
+      main {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* 왼쪽: 살아있는 회의실 캔버스 영역 */
+    .stage-card {
+      position: relative;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-glow);
+      border-radius: 18px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      min-height: 540px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+
+    .stage-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 16px;
+      background: rgba(15, 23, 42, 0.85);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      z-index: 5;
+    }
+
+    .mode-indicator {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #64748b;
+      transition: all 0.3s ease;
+    }
+
+    .dot.active {
+      background: #34d399;
+      box-shadow: 0 0 12px #34d399;
+    }
+
+    .toolbar-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .canvas-wrap {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      min-height: 440px;
+      cursor: crosshair;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .canvas-hint {
+      position: absolute;
+      bottom: 14px;
+      left: 16px;
+      right: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+      font-size: 0.82rem;
+      color: rgba(241, 245, 249, 0.78);
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.8);
+    }
+
+    /* 오른쪽: 2화 스토리 + 아이디어 생성 패널 */
+    .side-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-glow);
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    .card-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: var(--accent-cyan);
+    }
+
+    /* 스토리 대화창 */
+    .story-box {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .speaker-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
+      font-weight: 700;
+      background: rgba(56, 189, 248, 0.16);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+    }
+
+    .speaker-meta {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .speaker-name {
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    .speaker-role {
+      font-size: 0.78rem;
+      color: var(--text-sub);
+    }
+
+    .dialogue-text {
+      background: rgba(10, 15, 30, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 14px;
+      line-height: 1.62;
+      font-size: 0.93rem;
+      min-height: 92px;
+    }
+
+    .story-controls {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* 버튼 스타일 */
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      transition: transform 0.15s ease, opacity 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent-cyan), var(--accent-violet));
+      color: #0b1020;
+      box-shadow: 0 4px 14px rgba(56, 189, 248, 0.35);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-main);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    .btn-accent {
+      background: linear-gradient(135deg, var(--accent-pink), var(--accent-amber));
+      color: #0b1020;
+    }
+
+    /* 아이디어 입력 폼 */
+    .idea-form {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .idea-input {
+      flex: 1;
+      background: rgba(10, 15, 30, 0.8);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 10px;
+      padding: 10px 12px;
+      color: var(--text-main);
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    .idea-input:focus {
+      border-color: var(--accent-cyan);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.18);
+    }
+
+    .preset-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .preset-btn {
+      text-align: left;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: var(--text-main);
+      padding: 8px 10px;
+      font-size: 0.82rem;
+    }
+
+    .preset-btn:hover {
+      border-color: var(--accent-violet);
+      background: rgba(167, 139, 250, 0.14);
+    }
+
+    /* 3대 핵심 포인트 카드 */
+    .points-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 0.84rem;
+      color: var(--text-sub);
+    }
+
+    .points-list li {
+      background: rgba(255, 255, 255, 0.04);
+      padding: 8px 10px;
+      border-radius: 8px;
+      border-left: 3px solid var(--accent-violet);
+    }
+
+    .points-list strong {
+      color: var(--text-main);
+    }
+  </style>
+</head>
+<body>
+<!-- AI Model Office 연재 목록 복귀 플로팅 버튼 -->
+<a href="../../index.html" style="position:fixed;top:14px;left:14px;z-index:99999;padding:8px 14px;border-radius:999px;background:rgba(255,252,247,0.95);border:1.5px solid #f59e0b;color:#78350f;font-weight:800;font-size:13px;text-decoration:none;box-shadow:0 4px 12px rgba(0,0,0,0.15);font-family:sans-serif;">← 전체 회차 목록</a>
+
+  <header>
+    <div class="brand">
+      <span class="ep-badge">EPISODE 02</span>
+      <h1>AI 오피스 2화: 살아 움직이는 아이디어 변환실</h1>
+    </div>
+    <div class="stats-bar">
+      <div class="stat-pill">아이디어 오브젝트 <span class="stat-val" id="objCount">0</span></div>
+      <div class="stat-pill">시너지 연결 <span class="stat-val" id="linkCount">0</span></div>
+      <div class="stat-pill">창의력 지수 <span class="stat-val" id="synergyScore">0</span></div>
+    </div>
+  </header>
+
+  <main>
+    <!-- 왼쪽: 인터랙티브 회의실 아트 캔버스 -->
+    <section class="stage-card" aria-label="창의적 아이디어 변환실 캔버스">
+      <div class="stage-toolbar">
+        <div class="mode-indicator">
+          <span class="dot" id="modeDot"></span>
+          <span id="modeLabel">일반 회의실 모드 (스토리 진행으로 변환 가능)</span>
+        </div>
+        <div class="toolbar-actions">
+          <button type="button" class="btn-accent" id="toggleTransformBtn">변환실 가동</button>
+          <button type="button" class="btn-secondary" id="clearCanvasBtn">초기화</button>
+        </div>
+      </div>
+
+      <div class="canvas-wrap" id="canvasWrap">
+        <canvas id="ideaCanvas"></canvas>
+        <div class="canvas-hint">
+          <span>💡 캔버스를 클릭해 아이디어를 튕기거나 드래그해 연결해 보세요.</span>
+          <span id="sceneProgress">장면 1 / 4</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 오른쪽: 2화 스토리 및 실시간 아이디어 생성 -->
+    <aside class="side-panel">
+      <!-- 2화 스토리 패널 -->
+      <section class="card story-box" aria-label="2화 스토리 진행">
+        <div class="card-title">
+          <span>📖 2화 스토리: 회의실의 기적</span>
+          <span id="chapterTag" style="font-size:0.78rem; color:#94a3b8;">도입부</span>
+        </div>
+        <div class="speaker-row">
+          <div class="avatar" id="speakerAvatar">🧭</div>
+          <div class="speaker-meta">
+            <span class="speaker-name" id="speakerName">1번 팀장 (Antigravity)</span>
+            <span class="speaker-role" id="speakerRole">AI 모델 오피스 총괄</span>
+          </div>
+        </div>
+        <div class="dialogue-text" id="dialogueText"></div>
+        <div class="story-controls">
+          <button type="button" class="btn-secondary" id="prevSceneBtn">이전 장면</button>
+          <button type="button" class="btn-primary" id="nextSceneBtn">다음 장면 ▶</button>
+        </div>
+      </section>
+
+      <!-- 실시간 아이디어 변환기 -->
+      <section class="card" aria-label="실시간 아이디어 구현">
+        <div class="card-title">
+          <span>✨ 실시간 아이디어 오브젝트 생성</span>
+        </div>
+        <form class="idea-form" id="ideaForm">
+          <input
+            type="text"
+            id="ideaInput"
+            class="idea-input"
+            maxlength="24"
+            placeholder="떠오른 아이디어를 입력하세요 (예: 빛나는 브릿지)"
+            autocomplete="off"
+          />
+          <button type="submit" class="btn-primary">구현</button>
+        </form>
+        <div class="preset-grid">
+          <button type="button" class="preset-btn" data-idea="🚀 상상력 로켓">🚀 상상력 로켓</button>
+          <button type="button" class="preset-btn" data-idea="🎨 협업 아트 붓">🎨 협업 아트 붓</button>
+          <button type="button" class="preset-btn" data-idea="⚡ 문제해결 번개">⚡ 문제해결 번개</button>
+          <button type="button" class="preset-btn" data-idea="🌈 시너지 무지개">🌈 시너지 무지개</button>
+        </div>
+        <ul class="points-list">
+          <li><strong>1. 협업 아트 공간:</strong> 딱딱한 회의실이 살아 숨 쉬는 창작 스페이스로 변신합니다.</li>
+          <li><strong>2. 실시간 아이디어 구현:</strong> 입력한 아이디어가 즉시 빛나는 오브젝트로 탄생합니다.</li>
+          <li><strong>3. 유쾌한 문제 해결:</strong> 오브젝트를 드래그해 연결하면 시너지 네트워크가 완성됩니다.</li>
+        </ul>
+      </section>
+    </aside>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // [보안] 사용자 입력값 검증 및 정제 함수 (XSS 및 제어문자 원천 차단)
+      function sanitizeText(raw) {
+        if (typeof raw !== 'string') return '';
+        return raw
+          .replace(/[<>\"'&`]/g, '')
+          .replace(/[\u0000-\u001F\u007F]/g, '')
+          .trim()
+          .slice(0, 24);
+      }
+
+      // 2화 스토리 데이터
+      const SCENES = [
+        {
+          tag: '장면 1 · 회의실의 정적',
+          avatar: '🧭',
+          name: '1번 팀장 (Antigravity)',
+          role: 'AI 모델 오피스 총괄',
+          text: '자, 여러분! 드디어 2화를 이어갈 시간입니다. 평범한 회의록만으로는 부족해요. 우리 회의실 자체가 살아 움직이는 무대가 된다면 어떨까요?',
+          autoTransform: false,
+          spawnIdea: null
+        },
+        {
+          tag: '장면 2 · 2번 기획자의 제안',
+          avatar: '💡',
+          name: '2번 기획자',
+          role: '크리에이티브 플래너',
+          text: '팀장님, 동료 여러분! 회의실을 "창의적 아이디어 변환실"로 바꿔보면 어떨까요? 우리가 아이디어를 말할 때마다 공간 속에 빛나는 오브젝트로 실시간 구현되는 거죠!',
+          autoTransform: true,
+          spawnIdea: '💡 협업 아트 공간'
+        },
+        {
+          tag: '장면 3 · 3번 구현자의 호응',
+          avatar: '🛠️',
+          name: '3번 구현자',
+          role: '인터랙티브 엔지니어',
+          text: '멋진데요! 오브젝트들이 서로 가까워지면 빛의 선으로 연결되어 시너지가 폭발하도록 만들겠습니다. 지금 바로 변환실 스위치를 켜서 체험해 보세요!',
+          autoTransform: true,
+          spawnIdea: '🔗 실시간 시너지'
+        },
+        {
+          tag: '장면 4 · 함께 만드는 2화',
+          avatar: '🌟',
+          name: 'AI 오피스 전원',
+          role: '협업 모드 활성화',
+          text: '이제 당신의 차례입니다! 오른쪽 입력창에 아이디어를 적어 회의실에 띄워 보고, 오브젝트를 드래그해 유쾌하게 문제를 해결해 보세요!',
+          autoTransform: true,
+          spawnIdea: '✨ 2화의 주인공'
+        }
+      ];
+
+      // DOM 요소 참조
+      const canvas = document.getElementById('ideaCanvas');
+      const ctx = canvas.getContext('2d');
+      const canvasWrap = document.getElementById('canvasWrap');
+      const modeDot = document.getElementById('modeDot');
+      const modeLabel = document.getElementById('modeLabel');
+      const toggleTransformBtn = document.getElementById('toggleTransformBtn');
+      const clearCanvasBtn = document.getElementById('clearCanvasBtn');
+
+      const objCountEl = document.getElementById('objCount');
+      const linkCountEl = document.getElementById('linkCount');
+      const synergyScoreEl = document.getElementById('synergyScore');
+
+      const chapterTag = document.getElementById('chapterTag');
+      const speakerAvatar = document.getElementById('speakerAvatar');
+      const speakerName = document.getElementById('speakerName');
+      const speakerRole = document.getElementById('speakerRole');
+      const dialogueText = document.getElementById('dialogueText');
+      const sceneProgress = document.getElementById('sceneProgress');
+      const prevSceneBtn = document.getElementById('prevSceneBtn');
+      const nextSceneBtn = document.getElementById('nextSceneBtn');
+
+      const ideaForm = document.getElementById('ideaForm');
+      const ideaInput = document.getElementById('ideaInput');
+      const presetButtons = document.querySelectorAll('.preset-btn');
+
+      // 상태 변수
+      let currentScene = 0;
+      let isTransformed = false;
+      let ideaNodes = [];
+      let particles = [];
+      let draggedNode = null;
+      let synergyScore = 0;
+      let width = 0;
+      let height = 0;
+
+      const PALETTE = ['#38bdf8', '#a78bfa', '#f472b6', '#34d399', '#fbbf24'];
+
+      // 캔버스 크기 동기화
+      function resizeCanvas() {
+        try {
+          const rect = canvasWrap.getBoundingClientRect();
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          width = Math.max(rect.width, 300);
+          height = Math.max(rect.height, 360);
+          canvas.width = Math.floor(width * dpr);
+          canvas.height = Math.floor(height * dpr);
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        } catch (err) {
+          console.error('캔버스 크기 조정 오류:', err);
+        }
+      }
+
+      // 변환실 모드 전환
+      function setTransformMode(active) {
+        isTransformed = Boolean(active);
+        modeDot.classList.toggle('active', isTransformed);
+        modeLabel.textContent = isTransformed
+          ? '✨ 창의적 아이디어 변환실 가동 중'
+          : '일반 회의실 모드 (변환실 가동 버튼으로 활성화)';
+        toggleTransformBtn.textContent = isTransformed ? '일반 모드로 전환' : '변환실 가동';
+
+        if (isTransformed && ideaNodes.length === 0) {
+          spawnIdeaNode('💡 첫 번째 아이디어');
+        }
+      }
+
+      // 파티클 버스트 효과 생성
+      function createBurst(x, y, color) {
+        for (let i = 0; i < 14; i++) {
+          const angle = (Math.PI * 2 * i) / 14 + Math.random() * 0.3;
+          const speed = 1.2 + Math.random() * 2.8;
+          particles.push({
+            x,
+            y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            life: 1,
+            color
+          });
+        }
+      }
+
+      // 아이디어 오브젝트 생성
+      function spawnIdeaNode(rawLabel, customX, customY) {
+        const label = sanitizeText(rawLabel);
+        if (!label) return;
+
+        if (!isTransformed) {
+          setTransformMode(true);
+        }
+
+        const color = PALETTE[ideaNodes.length % PALETTE.length];
+        const radius = Math.min(48, Math.max(32, 24 + label.length * 1.4));
+        const x = typeof customX === 'number' ? customX : 70 + Math.random() * Math.max(width - 140, 80);
+        const y = typeof customY === 'number' ? customY : 70 + Math.random() * Math.max(height - 140, 80);
+
+        ideaNodes.push({
+          label,
+          x,
+          y,
+          vx: (Math.random() - 0.5) * 1.4,
+          vy: (Math.random() - 0.5) * 1.4,
+          radius,
+          color,
+          pulse: Math.random() * Math.PI * 2
+        });
+
+        synergyScore += 25;
+        createBurst(x, y, color);
+        updateStats(0);
+      }
+
+      // 통계 UI 업데이트
+      function updateStats(links) {
+        objCountEl.textContent = String(ideaNodes.length);
+        linkCountEl.textContent = String(links);
+        synergyScoreEl.textContent = String(synergyScore + links * 10);
+      }
+
+      // 스토리 장면 렌더링
+      function renderScene(index) {
+        const scene = SCENES[index];
+        if (!scene) return;
+
+        chapterTag.textContent = scene.tag;
+        speakerAvatar.textContent = scene.avatar;
+        speakerName.textContent = scene.name;
+        speakerRole.textContent = scene.role;
+        dialogueText.textContent = scene.text;
+        sceneProgress.textContent = '장면 ' + (index + 1) + ' / ' + SCENES.length;
+
+        prevSceneBtn.disabled = index === 0;
+        prevSceneBtn.style.opacity = index === 0 ? '0.45' : '1';
+        nextSceneBtn.textContent = index === SCENES.length - 1 ? '처음부터 다시 ↺' : '다음 장면 ▶';
+
+        if (scene.autoTransform && !isTransformed) {
+          setTransformMode(true);
+        }
+        if (scene.spawnIdea) {
+          const exists = ideaNodes.some((n) => n.label === scene.spawnIdea);
+          if (!exists) {
+            spawnIdeaNode(scene.spawnIdea);
+          }
+        }
+      }
+
+      // 배경 그리기 (일반 회의실 vs 창의적 변환실)
+      function drawBackground(time) {
+        ctx.clearRect(0, 0, width, height);
+
+        if (!isTransformed) {
+          // 차분한 일반 회의실 격자
+          ctx.fillStyle = '#0f172a';
+          ctx.fillRect(0, 0, width, height);
+          ctx.strokeStyle = 'rgba(148, 163, 184, 0.08)';
+          ctx.lineWidth = 1;
+          for (let x = 0; x < width; x += 40) {
+            ctx.beginPath();
+            ctx.moveTo(x, 0);
+            ctx.lineTo(x, height);
+            ctx.stroke();
+          }
+          for (let y = 0; y < height; y += 40) {
+            ctx.beginPath();
+            ctx.moveTo(0, y);
+            ctx.lineTo(width, y);
+            ctx.stroke();
+          }
+          // 중앙 회의 테이블 실루엣
+          ctx.fillStyle = 'rgba(30, 41, 59, 0.9)';
+          ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+          ctx.beginPath();
+          ctx.roundRect(width * 0.25, height * 0.35, width * 0.5, height * 0.3, 18);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = 'rgba(148, 163, 184, 0.65)';
+          ctx.font = '600 14px Malgun Gothic, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('회의실 대기 중 · [변환실 가동] 또는 [다음 장면]을 눌러주세요', width / 2, height / 2 + 5);
+          return;
+        }
+
+        // 살아있는 창의적 변환실 배경 (은은한 오로라 웨이브)
+        const grad = ctx.createRadialGradient(
+          width * (0.5 + Math.sin(time * 0.0006) * 0.15),
+          height * (0.5 + Math.cos(time * 0.0005) * 0.15),
+          20,
+          width * 0.5,
+          height * 0.5,
+          Math.max(width, height) * 0.75
+        );
+        grad.addColorStop(0, 'rgba(56, 189, 248, 0.16)');
+        grad.addColorStop(0.5, 'rgba(167, 139, 250, 0.08)');
+        grad.addColorStop(1, 'rgba(11, 16, 32, 0.95)');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, width, height);
+      }
+
+      // 메인 애니메이션 루프 (Zero-Crash 예외 처리)
+      function animate(time) {
+        try {
+          drawBackground(time);
+
+          let activeLinks = 0;
+
+          // 오브젝트 간 시너지 연결선
+          for (let i = 0; i < ideaNodes.length; i++) {
+            for (let j = i + 1; j < ideaNodes.length; j++) {
+              const a = ideaNodes[i];
+              const b = ideaNodes[j];
+              const dx = b.x - a.x;
+              const dy = b.y - a.y;
+              const dist = Math.hypot(dx, dy);
+
+              if (dist < 210) {
+                activeLinks++;
+                const alpha = (1 - dist / 210) * 0.7;
+                ctx.strokeStyle = 'rgba(56, 189, 248, ' + alpha.toFixed(2) + ')';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(a.x, a.y);
+                ctx.lineTo(b.x, b.y);
+                ctx.stroke();
+              }
+            }
+          }
+
+          // 오브젝트 이동 및 렌더링
+          for (const node of ideaNodes) {
+            if (node !== draggedNode) {
+              node.x += node.vx;
+              node.y += node.vy;
+
+              if (node.x - node.radius < 10) {
+                node.x = node.radius + 10;
+                node.vx *= -1;
+              } else if (node.x + node.radius > width - 10) {
+                node.x = width - node.radius - 10;
+                node.vx *= -1;
+              }
+
+              if (node.y - node.radius < 10) {
+                node.y = node.radius + 10;
+                node.vy *= -1;
+              } else if (node.y + node.radius > height - 34) {
+                node.y = height - node.radius - 34;
+                node.vy *= -1;
+              }
+            }
+
+            node.pulse += 0.04;
+            const glowRadius = node.radius + Math.sin(node.pulse) * 4;
+
+            // 발광 외곽선
+            ctx.beginPath();
+            ctx.arc(node.x, node.y, glowRadius + 6, 0, Math.PI * 2);
+            ctx.fillStyle = node.color + '22';
+            ctx.fill();
+
+            // 본체 원
+            ctx.beginPath();
+            ctx.arc(node.x, node.y, node.radius, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+            ctx.fill();
+            ctx.lineWidth = 2.5;
+            ctx.strokeStyle = node.color;
+            ctx.stroke();
+
+            // 라벨 텍스트
+            ctx.fillStyle = '#f8fafc';
+            ctx.font = '600 12px Malgun Gothic, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(node.label, node.x, node.y);
+          }
+
+          // 파티클 업데이트
+          for (let i = particles.length - 1; i >= 0; i--) {
+            const p = particles[i];
+            p.x += p.vx;
+            p.y += p.vy;
+            p.life -= 0.025;
+            if (p.life <= 0) {
+              particles.splice(i, 1);
+              continue;
+            }
+            ctx.globalAlpha = p.life;
+            ctx.fillStyle = p.color;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, 3, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.globalAlpha = 1;
+          }
+
+          updateStats(activeLinks);
+        } catch (err) {
+          console.error('렌더링 루프 예외:', err);
+        }
+        requestAnimationFrame(animate);
+      }
+
+      // 캔버스 포인터 위치 계산
+      function getPointerPos(evt) {
+        const rect = canvas.getBoundingClientRect();
+        return {
+          x: evt.clientX - rect.left,
+          y: evt.clientY - rect.top
+        };
+      }
+
+      // 드래그 및 클릭 인터랙션
+      canvas.addEventListener('pointerdown', (evt) => {
+        try {
+          const pos = getPointerPos(evt);
+          for (let i = ideaNodes.length - 1; i >= 0; i--) {
+            const node = ideaNodes[i];
+            if (Math.hypot(pos.x - node.x, pos.y - node.y) <= node.radius) {
+              draggedNode = node;
+              createBurst(node.x, node.y, node.color);
+              return;
+            }
+          }
+          if (isTransformed) {
+            spawnIdeaNode('✨ 반짝 영감', pos.x, pos.y);
+          }
+        } catch (err) {
+          console.error('포인터 다운 오류:', err);
+        }
+      });
+
+      window.addEventListener('pointermove', (evt) => {
+        if (!draggedNode) return;
+        try {
+          const pos = getPointerPos(evt);
+          draggedNode.x = Math.min(Math.max(pos.x, draggedNode.radius), width - draggedNode.radius);
+          draggedNode.y = Math.min(Math.max(pos.y, draggedNode.radius), height - draggedNode.radius - 30);
+        } catch (err) {
+          console.error('포인터 이동 오류:', err);
+        }
+      });
+
+      window.addEventListener('pointerup', () => {
+        draggedNode = null;
+      });
+
+      // 버튼 이벤트 바인딩
+      toggleTransformBtn.addEventListener('click', () => {
+        setTransformMode(!isTransformed);
+      });
+
+      clearCanvasBtn.addEventListener('click', () => {
+        ideaNodes = [];
+        particles = [];
+        synergyScore = 0;
+        updateStats(0);
+      });
+
+      prevSceneBtn.addEventListener('click', () => {
+        if (currentScene > 0) {
+          currentScene--;
+          renderScene(currentScene);
+        }
+      });
+
+      nextSceneBtn.addEventListener('click', () => {
+        currentScene = (currentScene + 1) % SCENES.length;
+        renderScene(currentScene);
+      });
+
+      ideaForm.addEventListener('submit', (evt) => {
+        evt.preventDefault();
+        const cleaned = sanitizeText(ideaInput.value);
+        if (!cleaned) return;
+        spawnIdeaNode(cleaned);
+        ideaInput.value = '';
+      });
+
+      presetButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const idea = btn.getAttribute('data-idea');
+          if (idea) spawnIdeaNode(idea);
+        });
+      });
+
+      window.addEventListener('resize', resizeCanvas);
+
+      // 초기 실행
+      resizeCanvas();
+      renderScene(0);
+      requestAnimationFrame(animate);
+    })();
+  </script>
+</body>
+</html>
